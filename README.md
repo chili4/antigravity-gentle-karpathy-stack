@@ -80,6 +80,22 @@ Prepara cualquier repositorio nuevo o existente sin contaminar otros proyectos. 
 
 Perfiles soportados: `landing`, `ecommerce`, `erp`, `backend`, `fullstack`.
 
+### Alternativa 100% Aislada Por Proyecto en Windows (`init-project-local.ps1`)
+
+Si deseas mantener `~/.gemini/config/` completamente intacto (sin reglas, *skills* ni servidores MCP globales) e inicializar cada repositorio de forma individual en Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File .\scripts\init-project-local.ps1 `
+  -Target "C:\ruta\a\mi-proyecto" `
+  -Profile fullstack -Design ecommerce -WithSecurity -WithDb -WithClaudeMcp -InstallGitHook
+```
+
+Qué configura únicamente dentro del proyecto destino:
+- **Plugin local de Antigravity** en `.agents/plugins/gentle-karpathy-stack/` con reglas consolidadas (`rules/AGENTS.md` < 24 KB) y las *skills* del perfil (*progressive disclosure*, con caché local en `.cache/skills/`).
+- **Fuente única de servidores MCP** en `.agents/mcp_config.json` (incluyendo `engram` y `context7`, sin duplicar servidores en el plugin; y usando `crystaldba/postgres-mcp` vía Docker en Windows cuando se activa `-WithDb` para evitar errores de compilación nativa de `pglast`).
+- **Hook Git `pre-commit`** con Semgrep sobre archivos preparados (*staged*) cuando se pasa `-InstallGitHook`.
+
 ---
 
 ## 🛡️ Los 4 Pilares Operativos (Karpathy Guidelines)
@@ -97,6 +113,7 @@ Perfiles soportados: `landing`, `ecommerce`, `erp`, `backend`, `fullstack`.
 
 * **`scripts/setup-gentle-karpathy.sh`**: Bootstrap global reproducible e idempotente (`--full`, `--core-only`, `--no-security`, `--no-frontend`).
 * **`scripts/init-project.sh`**: Inicialización modular por proyecto (`AGENTS.md`, `DESIGN.md`, `shadcn` registries, merge no destructivo en `.agents/mcp_config.json`, `.env.example`/`.gitignore` y hook `pre-commit`).
+* **`scripts/init-project-local.ps1`**: Inicialización 100% aislada por proyecto para Windows PowerShell (sin modificar `~/.gemini/config/`, plugin local en `.agents/plugins/gentle-karpathy-stack/`, MCPs sin duplicación en `.agents/mcp_config.json` y `postgres` MCP vía Docker).
 * **`scripts/doctor.sh`**: Diagnóstico integral `[OK]` / `[WARN]` / `[FAIL]` del ecosistema global y de cualquier proyecto (`--project`).
 * **`rules/karpathy-rules.md`**, **`rules/stack-routing.md`** y **`rules/spanish-neutral-style.md`**: Reglas globales `always_on` (< 3 KB cada una, cumpliendo el límite de 24 KB; la última impone español neutro y profesional sin anglicismos innecesarios).
 * **`skills/karpathy-guidelines/`**: Skill global base con *progressive disclosure*.
